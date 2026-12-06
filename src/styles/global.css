@@ -211,6 +211,11 @@ html.intro .hero-title .hl:nth-child(2) > span { animation-delay: .12s; }
 html.intro .hero-side { animation: fade .8s .35s both; }
 html.intro #hero-car .car { animation: drive 1.6s .25s cubic-bezier(.16, .84, .3, 1) both; }
 html.intro #hero-car .spin { animation: roll 1.6s .25s cubic-bezier(.16, .84, .3, 1) both; }
+/* de liniaal loopt mee met de auto, en het getal telt op (zie ScaleShowroom) */
+html.intro #hero-band { animation: grow 1.6s .25s cubic-bezier(.16, .84, .3, 1) both; }
+html.intro .readout-num { animation: fade .3s .2s both; }
+html.intro .readout-label, html.intro .scales { animation: fade .7s 1.3s both; }
+@keyframes grow { from { width: 0; } }
 @keyframes rise { from { transform: translateY(105%); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes drive { from { transform: translateX(-120vw); } }
@@ -457,3 +462,20 @@ a.line-thumb { display: block; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
 main:focus { outline: none; }
+
+/* ---------- scroll-animatie: kaarten en kopjes komen rustig binnen ----------
+   Alleen actief als het script draait (html.reveal-ready) en niet bij 'minder beweging'. */
+html.reveal-ready [data-reveal] {
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+html.reveal-ready [data-reveal]:not(.in) { opacity: 0; transform: translateY(28px); }
+html.reveal-ready [data-reveal].settled { transition-delay: 0ms; }
+/* de auto rolt een stukje de vitrine in, met draaiende wielen */
+html.reveal-ready .model:not(.in) .vitrine-car { transform: translateX(-48px); }
+html.reveal-ready .model:not(.in) .vitrine-car .spin { transform: rotate(-240deg); }
+html.reveal-ready .model.in:not(.settled) .vitrine-car,
+html.reveal-ready .model.in:not(.settled) .vitrine-car .spin {
+  transition-duration: 1.1s;
+  transition-delay: calc(var(--d, 0ms) + 120ms);
+}

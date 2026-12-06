@@ -15,7 +15,7 @@ const svg = p.art
     ? null
     : renderCar({ type: "coupe", color: "#BFC5CE" }, { label: p.title });
 ---
-<article class="model" data-scale={p.scale ?? ""}>
+<article class="model" data-scale={p.scale ?? ""} data-reveal>
   <a class="model-link" href={href}>
     <div class="vitrine">
       {p.scale && <span class="watermark" aria-hidden="true">{p.scale}</span>}

@@ -68,8 +68,43 @@ const label = (scale: string) => `lang op schaal ${scale}. Het origineel is ${fm
     const lbl = document.getElementById("hero-label")!;
     const buttons = stage.querySelectorAll<HTMLButtonElement>(".scale-btn");
 
+    // Intro (één keer per bezoek): het getal telt op terwijl de auto inrijdt en de liniaal volloopt.
+    // Zelfde duur en vertraging als de CSS-animatie 'drive'.
+    let counting = 0;
+    if (document.documentElement.classList.contains("intro")) {
+      const readout = len.parentElement!;
+      const target = (realLength * 100) / 18;
+      const begin = performance.now() + 250;
+      const ease = (t: number) => 1 - Math.pow(1 - t, 4);
+      readout.setAttribute("aria-live", "off"); // niet elk tussengetal voorlezen
+      len.textContent = fmtCm(0);
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - begin) / 1600));
+        len.textContent = fmtCm(target * ease(t));
+        if (t < 1) counting = requestAnimationFrame(step);
+        else {
+          counting = 0;
+          readout.setAttribute("aria-live", "polite");
+        }
+      };
+      counting = requestAnimationFrame(step);
+      // vangnet: als de browser animatieframes pauzeert (tab op de achtergrond), toch op de juiste waarde eindigen
+      window.setTimeout(() => {
+        if (!counting) return;
+        cancelAnimationFrame(counting);
+        counting = 0;
+        len.textContent = fmtCm(target);
+        readout.setAttribute("aria-live", "polite");
+      }, 250 + 1600 + 150);
+    }
+
     buttons.forEach((btn) =>
       btn.addEventListener("click", () => {
+        if (counting) {
+          cancelAnimationFrame(counting);
+          counting = 0;
+          len.parentElement!.setAttribute("aria-live", "polite");
+        }
         const scale = btn.dataset.scale!;
         const cm = (realLength * 100) / Number(scale.split(":")[1]);
         const g = slotGeometry(type, cm, maxCm);

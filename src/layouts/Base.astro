@@ -43,6 +43,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString(
           sessionStorage.setItem("mbIntro", "1");
         }
       } catch (e) {}
+      // Scroll-animatie: elementen met data-reveal starten onzichtbaar, maar alleen als het script
+      // erachter ook echt draait. Komt dat script niet op tijd, dan blijft alles gewoon zichtbaar.
+      try {
+        if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          var root = document.documentElement;
+          root.classList.add("reveal-ready");
+          setTimeout(function () { if (!window.mbReveal) root.classList.remove("reveal-ready"); }, 2500);
+        }
+      } catch (e) {}
     </script>
     <slot name="head" />
   </head>
@@ -89,6 +98,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString(
 
     <script>
       import "../scripts/cart";
+      import "../scripts/reveal";
     </script>
   </body>
 </html>

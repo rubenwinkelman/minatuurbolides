@@ -115,7 +115,7 @@ const jsonLdString = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : 
 
     {others.length > 0 && (
       <section class="collection more" aria-labelledby="meer-title">
-        <div class="collection-head"><h2 id="meer-title">Meer modellen</h2></div>
+        <div class="collection-head"><h2 id="meer-title" data-reveal>Meer modellen</h2></div>
         <div class="shelf">
           {others.map((o) => <ModelCard product={o} />)}
         </div>

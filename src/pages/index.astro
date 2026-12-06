@@ -20,7 +20,7 @@ const present = SCALES.filter((s) => products.some((p) => p.scale === s));
 
   <section class="collection" id="collectie" aria-labelledby="collectie-title">
     <div class="collection-head">
-      <h2 id="collectie-title">De collectie</h2>
+      <h2 id="collectie-title" data-reveal>De collectie</h2>
       {present.length > 1 && (
         <div class="filters" role="group" aria-label="Filter op schaal">
           <button type="button" class="chip" data-filter="alle" aria-pressed="true">Alle schalen</button>
