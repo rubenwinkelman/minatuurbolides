@@ -1,0 +1,143 @@
+---
+import Base from "../../layouts/Base.astro";
+import Ruler from "../../components/Ruler.astro";
+import ModelCard from "../../components/ModelCard.astro";
+import { getProduct, getProducts } from "../../lib/shopify";
+import { renderCar, slotStyle } from "../../lib/cars";
+import { fmtCm, fmtM, modelCm, money, rulerMax, sizedImage } from "../../lib/format";
+import type { Product } from "../../lib/types";
+
+const { handle = "" } = Astro.params;
+
+let product: Product | null = null;
+let others: Product[] = [];
+let error = "";
+try {
+  product = await getProduct(handle);
+  if (product) {
+    others = (await getProducts()).filter((x) => x.handle !== handle).slice(0, 4);
+  }
+} catch (e) {
+  error = e instanceof Error ? e.message : String(e);
+}
+
+if (error) Astro.response.status = 502;
+else if (!product) Astro.response.status = 404;
+
+const p = product;
+const len = p ? modelCm(p) : null;
+const maxCm = len ? rulerMax(len) : 0;
+const withRuler = Boolean(p?.art && len);
+const canBuy = Boolean(p?.available && p?.variantId);
+
+const specs: [string, string][] = p
+  ? ([
+      p.scale ? ["Schaal", p.scale] : null,
+      len ? ["Lengte model", fmtCm(len)] : null,
+      p.realLength ? ["Lengte origineel", fmtM(p.realLength)] : null,
+      p.material ? ["Materiaal", p.material] : null,
+      ["Voorraad", p.available ? "Op voorraad" : "Uitverkocht"],
+    ].filter(Boolean) as [string, string][])
+  : [];
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
+const jsonLd = p
+  ? {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: p.title,
+      description: p.description,
+      ...(p.image ? { image: p.image } : {}),
+      offers: {
+        "@type": "Offer",
+        price: p.price,
+        priceCurrency: p.currency,
+        availability: p.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        url: pageUrl,
+      },
+    }
+  : null;
+const jsonLdString = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : "";
+---
+{p ? (
+  <Base
+    title={`${p.title}${p.scale ? ` (${p.scale})` : ""} | Miniatuur Bolides`}
+    description={p.description.slice(0, 155)}
+    image={p.image ? sizedImage(p.image, 1200) : undefined}
+  >
+    <script slot="head" type="application/ld+json" is:inline set:html={jsonLdString} />
+
+    <section class="product">
+      <div class="product-stage">
+        <div class={withRuler ? "stage-floor" : "stage-floor stage-floor-free"}>
+          <div
+            class="car-slot"
+            style={(withRuler && p.art && len ? slotStyle(p.art.type, len, maxCm) + ";" : "") + `view-transition-name: car-${p.handle}`}
+          >
+            {p.art ? (
+              <Fragment set:html={renderCar(p.art, { label: p.title })} />
+            ) : p.image ? (
+              <img src={sizedImage(p.image, 1200)} alt={p.imageAlt} width="1200" height="900" />
+            ) : (
+              <Fragment set:html={renderCar({ type: "coupe", color: "#BFC5CE" }, { label: p.title })} />
+            )}
+          </div>
+        </div>
+        {withRuler && len && <Ruler maxCm={maxCm} valueCm={len} bandId="product-band" />}
+      </div>
+
+      <div class="product-info">
+        <a class="back" href="/#collectie">Terug naar de collectie</a>
+        <h1 class="product-title">{p.title}</h1>
+        <p class="product-price">{money(p.price, p.currency)}</p>
+        {p.description && <p class="product-desc">{p.description}</p>}
+        <div class="buy">
+          <div class="stepper" role="group" aria-label="Aantal">
+            <button type="button" data-action="pq" data-d="-1" aria-label="Eén minder" disabled={!canBuy}>&minus;</button>
+            <output id="pq" aria-live="polite">1</output>
+            <button type="button" data-action="pq" data-d="1" aria-label="Eén meer" disabled={!canBuy}>+</button>
+          </div>
+          {canBuy ? (
+            <button type="button" class="btn btn-signal btn-wide" data-action="add" data-variant={p.variantId} data-qty-from="pq">
+              In winkelwagen
+            </button>
+          ) : (
+            <button type="button" class="btn btn-wide" disabled>Uitverkocht</button>
+          )}
+        </div>
+        <dl class="specs">
+          {specs.map(([k, v]) => (
+            <div><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    {others.length > 0 && (
+      <section class="collection more" aria-labelledby="meer-title">
+        <div class="collection-head"><h2 id="meer-title">Meer modellen</h2></div>
+        <div class="shelf">
+          {others.map((o) => <ModelCard product={o} />)}
+        </div>
+      </section>
+    )}
+  </Base>
+) : (
+  <Base title="Model niet gevonden | Miniatuur Bolides">
+    <section class="page-pad">
+      {error ? (
+        <>
+          <h1 class="page-title">Dit model kon niet worden geladen</h1>
+          <p class="error">{error}</p>
+          <p>Ververs de pagina om het opnieuw te proberen.</p>
+        </>
+      ) : (
+        <>
+          <h1 class="page-title">Dit model staat niet (meer) in de winkel</h1>
+          <p>Misschien is het uitverkocht of verplaatst. In de collectie vind je alle modellen die er nu zijn.</p>
+        </>
+      )}
+      <a class="btn btn-ink" href="/#collectie">Naar de collectie</a>
+    </section>
+  </Base>
+)}

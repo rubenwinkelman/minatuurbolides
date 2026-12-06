@@ -1,0 +1,94 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title = "Miniatuur Bolides | Schaalmodellen van 1:18 tot 1:87",
+  description = "Die-cast schaalmodellen van klassiekers, sportwagens, rallyauto's en trucks, van 1:18 tot 1:87.",
+  image,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
+---
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#F7F7F5" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Miniatuur Bolides" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+    <!-- Het inrij-moment speelt één keer per bezoek, alleen op de homepage. -->
+    <script is:inline>
+      try {
+        if (location.pathname === "/" && !sessionStorage.getItem("mbIntro") &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.documentElement.classList.add("intro");
+          sessionStorage.setItem("mbIntro", "1");
+        }
+      } catch (e) {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#inhoud">Naar de inhoud</a>
+
+    <header class="masthead">
+      <a class="wordmark" href="/" aria-label="Miniatuur Bolides, naar de homepage">
+        <span class="wm-small">Miniatuur</span><span class="wm-big">Bolides</span>
+      </a>
+      <nav class="mainnav" aria-label="Hoofdmenu">
+        <a href="/#collectie">Collectie</a>
+        <button class="cart-btn" type="button" data-action="open-cart">
+          Winkelwagen <span id="cart-count" class="count">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="inhoud" tabindex="-1">
+      <slot />
+    </main>
+
+    <div id="drawer" class="drawer" hidden>
+      <div class="drawer-scrim" data-action="close-cart"></div>
+      <section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="drawer-head">
+          <h2 id="drawer-title">Winkelwagen</h2>
+          <button class="icon-btn" type="button" data-action="close-cart" aria-label="Winkelwagen sluiten">&times;</button>
+        </header>
+        <div id="drawer-body" class="drawer-body"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p class="footer-mark">Miniatuur<span>Bolides</span></p>
+        <p>Schaalmodellen voor op de plank, in de vitrine en op de modelbaan.</p>
+        <p class="footer-small">Producten, winkelwagen en afrekenen lopen via Shopify.</p>
+        <p class="footer-small footer-credit">Demowebshop van <a href="https://rwinkelman.nl" target="_blank" rel="noopener">rwinkelman.nl</a></p>
+      </div>
+    </footer>
+
+    <script>
+      import "../scripts/cart";
+    </script>
+  </body>
+</html>

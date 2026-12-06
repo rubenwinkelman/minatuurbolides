@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Miniatuur Bolides | Schaalmodellen van 1:18 tot 1:87</title>
+  <meta name="description" content="Die-cast schaalmodellen van klassiekers, sportwagens, rallyauto's en trucks, van 1:18 tot 1:87.">
+  <meta name="theme-color" content="#1638C7">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#app">Naar de inhoud</a>
+
+  <header class="masthead">
+    <a class="wordmark" href="#/" aria-label="Miniatuur Bolides, naar de homepage">
+      <span class="wm-small">Miniatuur</span><span class="wm-big">Bolides</span>
+    </a>
+    <nav class="mainnav" aria-label="Hoofdmenu">
+      <a href="#/collectie">Collectie</a>
+      <button class="cart-btn" type="button" data-action="open-cart">
+        Winkelwagen <span id="cart-count" class="count">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <div id="drawer" class="drawer" hidden>
+    <div class="drawer-scrim" data-action="close-cart"></div>
+    <section class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <header class="drawer-head">
+        <h2 id="drawer-title">Winkelwagen</h2>
+        <button class="icon-btn" type="button" data-action="close-cart" aria-label="Winkelwagen sluiten">&times;</button>
+      </header>
+      <div id="drawer-body" class="drawer-body"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-mark">Miniatuur<span>Bolides</span></p>
+      <p>Schaalmodellen voor op de plank, in de vitrine en op de modelbaan.</p>
+      <p class="footer-small">Demo-webshop. Producten, winkelwagen en afrekenen lopen via Shopify.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/cars.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

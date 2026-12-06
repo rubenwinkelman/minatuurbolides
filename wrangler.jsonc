@@ -1,0 +1,16 @@
+{
+  // Cloudflare Workers-configuratie voor miniatuurbolides.nl
+  "name": "miniatuurbolides",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Publieke instellingen. Het Storefront-token is een geheim:
+  // lokaal in .dev.vars, live via `npx wrangler secret put SHOPIFY_STOREFRONT_TOKEN`.
+  // Laat SHOPIFY_STORE_DOMAIN leeg voor de demo-modus.
+  "vars": {
+    "SHOPIFY_STORE_DOMAIN": "",
+    "SHOPIFY_API_VERSION": "2026-10"
+  }
+}

@@ -1,0 +1,85 @@
+---
+// De schaal-showroom: kies een schaal en de auto groeit of krimpt op de liniaal.
+import Ruler from "./Ruler.astro";
+import { renderCar, slotStyle } from "../lib/cars";
+import { HERO } from "../lib/demo";
+import { SCALES, fmtCm, fmtM } from "../lib/format";
+
+const start = "1:18";
+const startCm = (HERO.realLength * 100) / 18;
+const label = (scale: string) => `lang op schaal ${scale}. Het origineel is ${fmtM(HERO.realLength)}.`;
+---
+<section class="hero">
+  <div class="hero-head">
+    <h1 class="hero-title">
+      <span class="hl"><span>Elke auto,</span></span>
+      <span class="hl"><span>op elke schaal.</span></span>
+    </h1>
+    <div class="hero-side">
+      <p>Die-cast schaalmodellen van 1:18 tot 1:87. Kies een schaal en zie hoe lang het model op je plank staat.</p>
+      <a class="btn btn-signal" href="#collectie">Bekijk de collectie</a>
+    </div>
+  </div>
+
+  <div
+    class="stage"
+    id="showroom"
+    data-type={HERO.art.type}
+    data-length={HERO.realLength}
+    data-max={HERO.maxCm}
+    data-original={fmtM(HERO.realLength)}
+  >
+    <div class="stage-main">
+      <div class="stage-floor">
+        <div class="car-slot" id="hero-car" style={slotStyle(HERO.art.type, startCm, HERO.maxCm)}>
+          <Fragment set:html={renderCar(HERO.art, { label: HERO.label })} />
+        </div>
+      </div>
+      <Ruler maxCm={HERO.maxCm} valueCm={startCm} bandId="hero-band" />
+    </div>
+    <div class="stage-controls">
+      <p class="readout" aria-live="polite">
+        <span class="readout-num" id="hero-len">{fmtCm(startCm)}</span>
+        <span class="readout-label" id="hero-label">{label(start)}</span>
+      </p>
+      <div class="scales" role="group" aria-label="Kies een schaal">
+        {SCALES.map((s) => (
+          <button type="button" class="scale-btn" data-scale={s} aria-pressed={String(s === start)}>{s}</button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { slotGeometry } from "../lib/cars";
+  import { fmtCm } from "../lib/format";
+  import type { CarType } from "../lib/types";
+
+  const stage = document.getElementById("showroom");
+  if (stage) {
+    const type = stage.dataset.type as CarType;
+    const realLength = Number(stage.dataset.length);
+    const maxCm = Number(stage.dataset.max);
+    const original = stage.dataset.original ?? "";
+    const slot = document.getElementById("hero-car")!;
+    const band = document.getElementById("hero-band")!;
+    const len = document.getElementById("hero-len")!;
+    const lbl = document.getElementById("hero-label")!;
+    const buttons = stage.querySelectorAll<HTMLButtonElement>(".scale-btn");
+
+    buttons.forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const scale = btn.dataset.scale!;
+        const cm = (realLength * 100) / Number(scale.split(":")[1]);
+        const g = slotGeometry(type, cm, maxCm);
+        slot.style.width = g.width + "%";
+        slot.style.marginLeft = g.marginLeft + "%";
+        band.style.width = (cm / maxCm) * 100 + "%";
+        len.textContent = fmtCm(cm);
+        lbl.textContent = `lang op schaal ${scale}. Het origineel is ${original}.`;
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      }),
+    );
+  }
+</script>

@@ -1,0 +1,18 @@
+---
+interface Props {
+  maxCm: number;
+  valueCm: number;
+  bandId: string;
+}
+const { maxCm, valueCm, bandId } = Astro.props;
+const ticks = Array.from({ length: maxCm + 1 }, (_, i) => i);
+---
+<div class="ruler" aria-hidden="true">
+  <div class="ruler-band" id={bandId} style={`width:${((valueCm / maxCm) * 100).toFixed(3)}%`}></div>
+  {ticks.map((i) => (
+    <span class={i % 5 === 0 ? "tick major" : "tick"} style={`left:${((i / maxCm) * 100).toFixed(3)}%`}>
+      {i % 5 === 0 && <em>{i}</em>}
+    </span>
+  ))}
+  <span class="ruler-unit">cm</span>
+</div>

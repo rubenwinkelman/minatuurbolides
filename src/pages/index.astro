@@ -1,0 +1,65 @@
+---
+import Base from "../layouts/Base.astro";
+import ScaleShowroom from "../components/ScaleShowroom.astro";
+import ModelCard from "../components/ModelCard.astro";
+import { getProducts } from "../lib/shopify";
+import { SCALES } from "../lib/format";
+import type { Product } from "../lib/types";
+
+let products: Product[] = [];
+let error = "";
+try {
+  products = await getProducts();
+} catch (e) {
+  error = e instanceof Error ? e.message : String(e);
+}
+const present = SCALES.filter((s) => products.some((p) => p.scale === s));
+---
+<Base>
+  <ScaleShowroom />
+
+  <section class="collection" id="collectie" aria-labelledby="collectie-title">
+    <div class="collection-head">
+      <h2 id="collectie-title">De collectie</h2>
+      {present.length > 1 && (
+        <div class="filters" role="group" aria-label="Filter op schaal">
+          <button type="button" class="chip" data-filter="alle" aria-pressed="true">Alle schalen</button>
+          {present.map((s) => (
+            <button type="button" class="chip" data-filter={s} aria-pressed="false">{s}</button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    {error ? (
+      <p class="error">De collectie kon niet worden geladen: {error} Ververs de pagina om het opnieuw te proberen.</p>
+    ) : products.length ? (
+      <div class="shelf" id="shelf">
+        {products.map((p) => <ModelCard product={p} />)}
+      </div>
+    ) : (
+      <p class="empty">Er staan nog geen modellen in de winkel. Voeg producten toe in Shopify.</p>
+    )}
+    <p class="empty" id="filter-empty" hidden>Er staan nog geen modellen op deze schaal in de collectie.</p>
+  </section>
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>(".chip[data-filter]");
+  const models = document.querySelectorAll<HTMLElement>("#shelf .model");
+  const empty = document.getElementById("filter-empty");
+
+  chips.forEach((chip) =>
+    chip.addEventListener("click", () => {
+      const f = chip.dataset.filter;
+      let shown = 0;
+      models.forEach((m) => {
+        const show = f === "alle" || m.dataset.scale === f;
+        m.hidden = !show;
+        if (show) shown++;
+      });
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      if (empty) empty.hidden = shown > 0;
+    }),
+  );
+</script>

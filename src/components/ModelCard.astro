@@ -1,0 +1,43 @@
+---
+// Eén model in de vitrinekast.
+import { renderCar } from "../lib/cars";
+import { money, sizedImage } from "../lib/format";
+import type { Product } from "../lib/types";
+
+interface Props {
+  product: Product;
+}
+const { product: p } = Astro.props;
+const href = `/modellen/${encodeURIComponent(p.handle)}`;
+const svg = p.art
+  ? renderCar(p.art, { label: p.title })
+  : p.image
+    ? null
+    : renderCar({ type: "coupe", color: "#BFC5CE" }, { label: p.title });
+---
+<article class="model" data-scale={p.scale ?? ""}>
+  <a class="model-link" href={href}>
+    <div class="vitrine">
+      {p.scale && <span class="watermark" aria-hidden="true">{p.scale}</span>}
+      {!p.available && <span class="sticker">Uitverkocht</span>}
+      <div class="vitrine-car" style={`view-transition-name: car-${p.handle}`}>
+        {svg ? (
+          <Fragment set:html={svg} />
+        ) : (
+          <img src={sizedImage(p.image, 640)} alt={p.imageAlt} loading="lazy" decoding="async" width="640" height="480" />
+        )}
+      </div>
+    </div>
+    <div class="ledge" aria-hidden="true"></div>
+    <h3 class="model-title">{p.title}</h3>
+  </a>
+  <div class="model-foot">
+    <span class="model-price">{money(p.price, p.currency)}</span>
+    {p.scale && <span class="scale-tag">{p.scale}</span>}
+    {p.available && p.variantId && (
+      <button type="button" class="add-btn" data-action="add" data-variant={p.variantId} aria-label={`${p.title} in winkelwagen`}>
+        In winkelwagen
+      </button>
+    )}
+  </div>
+</article>
