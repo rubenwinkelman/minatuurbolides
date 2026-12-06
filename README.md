@@ -57,6 +57,14 @@ npx wrangler secret put SHOPIFY_STOREFRONT_TOKEN
 Het token blijft op de server. De browser praat alleen met `/api/cart`, en afrekenen gaat via
 de beveiligde checkout van Shopify. Betaalmethoden, verzending en btw stel je in Shopify in.
 
+## Zoekmachines
+
+- `robots.txt` en `sitemap.xml` worden automatisch gemaakt, met alle productpagina's.
+- Productpagina's hebben Product-gegevens (JSON-LD), een eigen titel, beschrijving en canonical-adres.
+- `SITE_NOINDEX` in `wrangler.jsonc` staat op `"true"`: dan vraagt de site Google de pagina's niet op te nemen.
+  Dat is bedoeld voor de demowebshop. Zonder gekoppelde Shopify-winkel staat noindex altijd aan.
+  Voor een echte winkel: zet `SITE_NOINDEX` op `"false"`.
+
 ## Uitrollen op Cloudflare
 
 ```bash
@@ -64,7 +72,7 @@ npx wrangler login
 npm run deploy
 ```
 
-Koppel daarna in het Cloudflare-dashboard het domein `miniatuurbolides.nl` aan de Worker
+Koppel daarna in het Cloudflare-dashboard het domein `bolides.rwinkelman.nl` aan de Worker
 (Workers & Pages > miniatuurbolides > Settings > Domains & Routes).
 Automatisch uitrollen bij elke `git push` kan via Workers Builds: koppel daar je Git-repository,
 met build command `npm run build` en deploy command `npx wrangler deploy`.

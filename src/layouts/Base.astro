@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { NOINDEX } from "../lib/site";
 
 interface Props {
   title?: string;
@@ -23,6 +24,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString(
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {NOINDEX && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#F7F7F5" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Miniatuur Bolides" />

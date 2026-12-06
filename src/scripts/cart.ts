@@ -71,8 +71,10 @@ function render(cart: Cart) {
     '<div class="drawer-foot">' +
       `<p class="subtotal"><span>Subtotaal</span><strong>${money(cart.total, cart.currency)}</strong></p>` +
       '<p class="drawer-note">Verzendkosten en btw zie je bij het afrekenen.</p>' +
+      (cart.live ? "" :
+        '<p class="demo-note"><strong>Dit is een demowebshop.</strong> Je kunt alles uitproberen, ' +
+        "maar afrekenen staat uit: er wordt niets besteld of betaald.</p>") +
       '<button type="button" class="btn btn-signal btn-wide" data-action="checkout">Afrekenen</button>' +
-      (cart.live ? "" : '<p class="drawer-note">Dit is de demo-modus. Afrekenen werkt zodra Shopify is gekoppeld.</p>') +
     "</div>";
 }
 
@@ -148,7 +150,7 @@ document.addEventListener("click", async (e) => {
           window.location.href = cart.checkoutUrl;
           return;
         }
-        toast("Afrekenen werkt pas als Shopify is gekoppeld.");
+        toast("Dit is een demo: afrekenen staat uit, er wordt niets besteld.");
         break;
       }
     }

@@ -1,5 +1,5 @@
 {
-  // Cloudflare Workers-configuratie voor miniatuurbolides.nl
+  // Cloudflare Workers-configuratie voor bolides.rwinkelman.nl
   "name": "miniatuurbolides",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-10-01",
@@ -11,6 +11,8 @@
   // Laat SHOPIFY_STORE_DOMAIN leeg voor de demo-modus.
   "vars": {
     "SHOPIFY_STORE_DOMAIN": "",
-    "SHOPIFY_API_VERSION": "2026-10"
+    "SHOPIFY_API_VERSION": "2026-10",
+    // Demowebshop: niet in Google. Voor een echte winkel op "false" zetten.
+    "SITE_NOINDEX": "true"
   }
 }
